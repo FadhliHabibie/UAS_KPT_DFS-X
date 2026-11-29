@@ -1,0 +1,128 @@
+# DFS-X 3 data node di Kubernetes: masing-masing 1 replika, REST :5001-5003.
+# Volume emptyDir: data chunk hilang kalau Pod dihapus — itu yang diuji di
+# fault tolerance (repair me-replikasi dari node lain). Produksi: ganti PVC.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dfsx-datanode1
+  namespace: dfsx
+  labels:
+    app: dfsx-datanode1
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: dfsx-datanode1
+  template:
+    metadata:
+      labels:
+        app: dfsx-datanode1
+    spec:
+      containers:
+        - name: datanode
+          image: localhost:5500/uas_kpt_dfs-x-datanode1:v2
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 5001
+          env:
+            - name: NODE_ID
+              value: node1
+            - name: PORT
+              value: "5001"
+          volumeMounts:
+            - name: data
+              mountPath: /app/data
+          resources:
+            requests:
+              cpu: 250m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+      volumes:
+        - name: data
+          emptyDir: {}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dfsx-datanode2
+  namespace: dfsx
+  labels:
+    app: dfsx-datanode2
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: dfsx-datanode2
+  template:
+    metadata:
+      labels:
+        app: dfsx-datanode2
+    spec:
+      containers:
+        - name: datanode
+          image: localhost:5500/uas_kpt_dfs-x-datanode2:v2
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 5002
+          env:
+            - name: NODE_ID
+              value: node2
+            - name: PORT
+              value: "5002"
+          volumeMounts:
+            - name: data
+              mountPath: /app/data
+          resources:
+            requests:
+              cpu: 250m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+      volumes:
+        - name: data
+          emptyDir: {}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dfsx-datanode3
+  namespace: dfsx
+  labels:
+    app: dfsx-datanode3
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: dfsx-datanode3
+  template:
+    metadata:
+      labels:
+        app: dfsx-datanode3
+    spec:
+      containers:
+        - name: datanode
+          image: localhost:5500/uas_kpt_dfs-x-datanode3:v2
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 5003
+          env:
+            - name: NODE_ID
+              value: node3
+            - name: PORT
+              value: "5003"
+          volumeMounts:
+            - name: data
+              mountPath: /app/data
+          resources:
+            requests:
+              cpu: 250m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+      volumes:
+        - name: data
+          emptyDir: {}

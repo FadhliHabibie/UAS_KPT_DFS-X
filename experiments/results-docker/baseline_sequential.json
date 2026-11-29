@@ -1,0 +1,13 @@
+{
+  "method": "sequential single local folder (no network, no replication)",
+  "n_files": 100,
+  "size_kb_per_file": 512,
+  "total_MB": 50.0,
+  "upload_latency_mean_s": 0.0106,
+  "download_latency_mean_s": 0.0095,
+  "upload_throughput_mean_MBps": 50.01,
+  "download_throughput_mean_MBps": 55.964,
+  "upload_total_s": 1.059,
+  "download_total_s": 0.954,
+  "hash_all_ok": true
+}

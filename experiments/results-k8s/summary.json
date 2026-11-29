@@ -1,0 +1,23 @@
+{
+  "master": "http://127.0.0.1:5000",
+  "configs": [
+    {
+      "config": "2x_1024kb",
+      "replication": 2,
+      "chunk_kb": 1024,
+      "n_files": 100,
+      "size_kb_per_file": 512,
+      "total_MB": 50.0,
+      "upload_latency_mean_s": 0.1039,
+      "upload_latency_median_s": 0.0987,
+      "download_latency_mean_s": 0.0405,
+      "download_latency_median_s": 0.0377,
+      "upload_throughput_mean_MBps": 5.007,
+      "download_throughput_mean_MBps": 14.139,
+      "upload_total_s": 10.386,
+      "download_total_s": 4.051,
+      "hash_all_ok": true,
+      "csv": "results_2x_1024kb.csv"
+    }
+  ]
+}

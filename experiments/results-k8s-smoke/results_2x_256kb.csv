@@ -1,0 +1,6 @@
+config,file,size_bytes,upload_s,download_s,upload_MBps,download_MBps,hash_ok
+2x_256kb,dfsx-exp-2x_256kb-f001.bin,131072,0.0929,0.0292,1.346,4.276,True
+2x_256kb,dfsx-exp-2x_256kb-f002.bin,131072,0.0653,0.0224,1.915,5.58,True
+2x_256kb,dfsx-exp-2x_256kb-f003.bin,131072,0.1113,0.0406,1.123,3.082,True
+2x_256kb,dfsx-exp-2x_256kb-f004.bin,131072,0.057,0.0348,2.192,3.591,True
+2x_256kb,dfsx-exp-2x_256kb-f005.bin,131072,0.1004,0.0665,1.245,1.879,True

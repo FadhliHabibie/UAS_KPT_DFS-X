@@ -1,0 +1,51 @@
+# Service DFS-X: ClusterIP saja (akses dari host lewat kubectl port-forward).
+# Nama Service data node sengaja `datanode1/2/3` (tanpa prefix) supaya sama
+# dengan entri hosts file Windows (`127.0.0.1 datanode1/2/3`) dan URL chunk
+# yang dikembalikan master bisa dijangkau client di host.
+apiVersion: v1
+kind: Service
+metadata:
+  name: dfsx-master
+  namespace: dfsx
+spec:
+  selector:
+    app: dfsx-master
+  ports:
+    - port: 5000
+      targetPort: 5000
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: datanode1
+  namespace: dfsx
+spec:
+  selector:
+    app: dfsx-datanode1
+  ports:
+    - port: 5001
+      targetPort: 5001
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: datanode2
+  namespace: dfsx
+spec:
+  selector:
+    app: dfsx-datanode2
+  ports:
+    - port: 5002
+      targetPort: 5002
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: datanode3
+  namespace: dfsx
+spec:
+  selector:
+    app: dfsx-datanode3
+  ports:
+    - port: 5003
+      targetPort: 5003

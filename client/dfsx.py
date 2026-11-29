@@ -6,6 +6,8 @@ Pakai:
   python dfsx.py list
   python dfsx.py delete <nama-file>
   python dfsx.py status
+  python dfsx.py repair   # picu re-replikasi sekarang (juga jalan otomatis
+                          # tiap 30 dtk di master, kecuali DFSX_AUTO_REPAIR=0)
 
 Env: DFSX_MASTER_URL (default: http://localhost:5000)
 
@@ -125,6 +127,21 @@ def cmd_delete(args) -> int:
     return 0
 
 
+def cmd_repair(_args) -> int:
+    r = requests.post(MASTER_URL + "/repair", timeout=60)
+    r.raise_for_status()
+    s = r.json()
+    print(
+        f"repair: {s['chunks_checked']} chunk dicek, "
+        f"{s['already_ok']} sudah OK, {s['repaired_chunks']} dipulihkan, "
+        f"{len(s['unrepairable'])} tidak bisa dipulihkan"
+    )
+    for u in s["unrepairable"]:
+        print(f"  TIDAK BISA: {u['file']} chunk {u['chunk']} "
+              f"(replika hidup {u['have']}/{u['want']})")
+    return 0
+
+
 def cmd_status(_args) -> int:
     st = requests.get(MASTER_URL + "/status", timeout=10).json()
     print(f"master: {st['master']} | file tersimpan: {st['files']}")
@@ -158,6 +175,9 @@ def main() -> int:
 
     st = sub.add_parser("status", help="heartbeat master + data node")
     st.set_defaults(func=cmd_status)
+
+    rp = sub.add_parser("repair", help="picu re-replikasi chunk yang berkurang")
+    rp.set_defaults(func=cmd_repair)
 
     args = p.parse_args()
     try:

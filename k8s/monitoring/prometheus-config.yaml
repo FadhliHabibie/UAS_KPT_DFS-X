@@ -1,0 +1,20 @@
+# Prometheus: scrape endpoint /metrics master + 3 data node DFS-X tiap 15 dtk.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: prometheus-config
+  namespace: monitoring
+data:
+  prometheus.yml: |
+    global:
+      scrape_interval: 15s
+    scrape_configs:
+      - job_name: dfsx-master
+        static_configs:
+          - targets: ['dfsx-master.dfsx.svc.cluster.local:5000']
+      - job_name: dfsx-datanodes
+        static_configs:
+          - targets:
+              - 'datanode1.dfsx.svc.cluster.local:5001'
+              - 'datanode2.dfsx.svc.cluster.local:5002'
+              - 'datanode3.dfsx.svc.cluster.local:5003'

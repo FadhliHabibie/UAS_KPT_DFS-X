@@ -1,0 +1,49 @@
+# DFS-X master di Kubernetes: 1 replika, REST :5000.
+# Image diambil dari registry lokal di laptop (lihat k8s/README.md):
+# containerd Kubernetes Docker Desktop tidak melihat image hasil
+# `docker build` (ErrImageNeverPull), jadi image di-push ke registry
+# lokal localhost:5500 dan di-pull dari sana (localhost = insecure, OK).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dfsx-master
+  namespace: dfsx
+  labels:
+    app: dfsx-master
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: dfsx-master
+  template:
+    metadata:
+      labels:
+        app: dfsx-master
+    spec:
+      containers:
+        - name: master
+          image: localhost:5500/uas_kpt_dfs-x-master:v2
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 5000
+          env:
+            - name: PORT
+              value: "5000"
+            # Nama Service data node (DNS internal cluster).
+            # Client di host memakai nama yang sama via hosts file +
+            # kubectl port-forward (lihat k8s/README.md).
+            - name: DATANODE_URLS
+              value: "http://datanode1:5001,http://datanode2:5002,http://datanode3:5003"
+          volumeMounts:
+            - name: data
+              mountPath: /app/data
+          resources:
+            requests:
+              cpu: 250m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+      volumes:
+        - name: data
+          emptyDir: {}

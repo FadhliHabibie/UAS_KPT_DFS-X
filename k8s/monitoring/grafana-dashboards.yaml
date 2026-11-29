@@ -1,0 +1,106 @@
+# Grafana: provider dashboard (baca file JSON dari /etc/grafana/dashboards)
+# + dashboard DFS-X (node hidup, chunk per node, file tersimpan,
+# PUT/GET chunk, total upload/download).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-dashboards
+  namespace: monitoring
+data:
+  dfsx.yaml: |
+    apiVersion: 1
+    providers:
+      - name: DFS-X
+        folder: ''
+        type: file
+        disableDeletion: false
+        updateIntervalSeconds: 10
+        options:
+          path: /etc/grafana/dashboards
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-dashboard-dfsx
+  namespace: monitoring
+data:
+  dfsx-dashboard.json: |
+    {
+      "title": "DFS-X Monitoring",
+      "uid": "dfsx-monitoring",
+      "schemaVersion": 39,
+      "version": 1,
+      "refresh": "5s",
+      "time": { "from": "now-15m", "to": "now" },
+      "panels": [
+        {
+          "id": 1,
+          "title": "Data node HIDUP",
+          "type": "stat",
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "targets": [ { "expr": "sum(dfsx_node_up)", "refId": "A" } ],
+          "fieldConfig": { "defaults": { "unit": "none" }, "overrides": [] },
+          "gridPos": { "h": 4, "w": 6, "x": 0, "y": 0 }
+        },
+        {
+          "id": 2,
+          "title": "File tersimpan",
+          "type": "stat",
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "targets": [ { "expr": "dfsx_files_stored", "refId": "A" } ],
+          "fieldConfig": { "defaults": { "unit": "none" }, "overrides": [] },
+          "gridPos": { "h": 4, "w": 6, "x": 6, "y": 0 }
+        },
+        {
+          "id": 3,
+          "title": "Total replika chunk",
+          "type": "stat",
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "targets": [ { "expr": "dfsx_chunks_stored", "refId": "A" } ],
+          "fieldConfig": { "defaults": { "unit": "none" }, "overrides": [] },
+          "gridPos": { "h": 4, "w": 6, "x": 12, "y": 0 }
+        },
+        {
+          "id": 4,
+          "title": "Total upload / download (file)",
+          "type": "stat",
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "targets": [
+            { "expr": "dfsx_uploads_total", "legendFormat": "upload", "refId": "A" },
+            { "expr": "dfsx_downloads_total", "legendFormat": "download", "refId": "B" }
+          ],
+          "fieldConfig": { "defaults": { "unit": "none" }, "overrides": [] },
+          "gridPos": { "h": 4, "w": 6, "x": 18, "y": 0 }
+        },
+        {
+          "id": 5,
+          "title": "Chunk per data node",
+          "type": "timeseries",
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "targets": [ { "expr": "dfsx_node_chunks", "legendFormat": "{{node}}", "refId": "A" } ],
+          "fieldConfig": { "defaults": { "unit": "short" }, "overrides": [] },
+          "gridPos": { "h": 8, "w": 12, "x": 0, "y": 4 }
+        },
+        {
+          "id": 6,
+          "title": "Chunk PUT / GET per detik (data node)",
+          "type": "timeseries",
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "targets": [
+            { "expr": "sum by (instance) (rate(dfsx_chunk_puts_total[1m]))", "legendFormat": "PUT {{instance}}", "refId": "A" },
+            { "expr": "sum by (instance) (rate(dfsx_chunk_gets_total[1m]))", "legendFormat": "GET {{instance}}", "refId": "B" }
+          ],
+          "fieldConfig": { "defaults": { "unit": "ops" }, "overrides": [] },
+          "gridPos": { "h": 8, "w": 12, "x": 12, "y": 4 }
+        },
+        {
+          "id": 7,
+          "title": "Status data node (1 = hidup, 0 = mati)",
+          "type": "timeseries",
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "targets": [ { "expr": "dfsx_node_up", "legendFormat": "{{node}}", "refId": "A" } ],
+          "fieldConfig": { "defaults": { "unit": "none", "min": 0, "max": 1 }, "overrides": [] },
+          "gridPos": { "h": 8, "w": 24, "x": 0, "y": 12 }
+        }
+      ]
+    }

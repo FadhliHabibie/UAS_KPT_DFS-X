@@ -1,0 +1,23 @@
+# DFS-X — file yang tidak ikut di-commit ke GitHub.
+# Folder hasil eksperimen (experiments/results-*) SENGAJA tidak di-ignore:
+# itu bagian dari deliverable file eksperimen.
+
+# Log server (dibuat saat run tanpa Docker / lewat script)
+logs/
+*.log
+
+# Bytecode Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Data lokal saat run tanpa Docker (DATA_DIR ./data/dn1..dn3, ./data/master)
+data/
+
+# Kredensial / environment (jangan pernah di-commit)
+.env
+*.env
+
+# Editor
+.vscode/
+.idea/
